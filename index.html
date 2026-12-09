@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La page de la ride</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="ride-data.js"></script>
+<style>
+/* VOICE: tableau de bord perso, direct
+   IDEA: le panneau d'info au pied des pistes
+   PICTURE: la météo à la maison en haut, puis météogrammes, puis tableau des massifs
+   COLOUR and TYPE: blanc neige, rose ride, bleu glacier, Manrope
+   LAYOUT: en tête titre + maison, grille de 4, tableau compact, admin en bas */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0e1520);--card:light-dark(#fff,#16202e);--ink:light-dark(#0f1a2a,#e8eef6);--mute:light-dark(#5b6b80,#9fb0c4);--acc:#1f6fd1;--pink:#e6338a;--line:light-dark(#dbe3ee,#26344a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+a{color:var(--acc)}
+.wrap{padding:0 max(3vw,14px)}
+header.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:18px;align-items:start;padding-top:22px}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.02;margin:6px 0 4px;font-weight:800;color:var(--pink)}
+.kpis{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:16px}.k4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:560px){.kpis{grid-template-columns:1fr}}.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kpi .e{font-size:30px;line-height:1}.kpi .v{font-size:22px;font-weight:800;margin-top:4px}.kpi .l{font-size:13px;color:var(--mute)}
+.sub{color:var(--mute);margin:0;font-size:15px}
+h2{font-size:21px;margin:26px 0 10px}
+.note{font-size:14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.home .hd{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;font-weight:700;border-bottom:1px solid var(--line)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair{background:light-dark(#eef2f8,#132033);border-radius:18px;padding:10px 12px 12px;border-top:4px solid var(--mc)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mc,#9aa6b5);margin-right:6px;vertical-align:middle}.pair h3{margin:2px 4px 10px;font-size:18px}.two{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dl{text-decoration:none}.dl u{text-underline-offset:3px;text-decoration-thickness:2px}.zoom{font-weight:700}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+@media(max-width:820px){header.top{grid-template-columns:1fr}}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.mg .hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:4px 12px 8px;border-bottom:1px solid var(--line)}
+.mg .hd b{font-size:16px}.alt{color:var(--mute);font-size:13px;white-space:nowrap}
+.thumb{position:relative;height:var(--th,300px);overflow:hidden;background:#fff}
+.thumb iframe{position:absolute;top:0;left:0;width:800px;height:700px;border:0;transform-origin:0 0;transform:scale(var(--sc,.4));pointer-events:none}
+.thumb button{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;cursor:zoom-in}
+.thumb button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.empty{padding:16px;font-size:14px;color:var(--mute)}
+.tag{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px 0;font-size:13px;font-weight:700;color:var(--mute)}.tag .risk{font-size:12px;padding:2px 8px}
+.grp{grid-column:1/-1;margin-top:6px}.grp h3{font-size:18px;margin:8px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grp .risk{font-size:14px}
+.mg .ft{padding:6px 12px;font-size:13px;border-top:1px solid var(--line)}
+table.mx{width:100%;border-collapse:collapse;font-size:15px}
+.mx th,.mx td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.mx th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+.mx td.mcell{box-shadow:inset 4px 0 0 var(--mc)}
+.mx td.n{white-space:nowrap}
+.risk{display:inline-flex;align-items:center;gap:6px;font-weight:800;white-space:nowrap;text-decoration:none;padding:4px 10px;border-radius:999px;color:#fff}
+.r1{background:#3a9d3a}.r2{background:#d9a400;color:#1b1b1b}.r3{background:#e8740c}.r4{background:#d0241b}.r5{background:#5b0f0f}.r0{background:#8896a8}
+.siren{display:inline-block}
+.hot .siren{animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.hot .siren{animation:none}}
+.sbtn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sbtn[aria-expanded=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+tr.det td{background:light-dark(#f7f9fc,#121b28);padding:6px 10px 12px}
+.det ul{margin:0;padding-left:18px}.det li{margin:4px 0;font-size:14px}
+.scroll{overflow-x:auto}
+.wpc{position:relative;background:linear-gradient(135deg,#1d3557,#457b9d 55%,#a8dadc);display:block;border-radius:14px;overflow:hidden;min-height:150px;box-shadow:0 8px 28px #0f1a2a33;text-decoration:none;transition:transform .2s}.wpc:hover{transform:translateY(-2px)}.wpc img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}.wpo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:12px;background:linear-gradient(180deg,transparent 35%,#0b1b33e0);color:#fff}.wpt{font-size:18px;font-weight:800}.wps{font-size:15px;opacity:.9}.wpb{align-self:flex-start;margin-top:4px;background:var(--pink);color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;text-decoration:underline;text-underline-offset:3px}@media(prefers-reduced-motion:reduce){.wpc{transition:none}}
+.wp img{display:block;width:100%;height:auto}
+.wp .ft{padding:8px 12px;font-size:14px}
+.admin{margin:34px 0 40px;padding-top:14px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,textarea{font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;min-height:44px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(1000px,96vw)}
+dialog::backdrop{background:#000a}
+#big iframe{width:100%;height:min(720px,80vh);border:0;background:#fff}
+#big .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:15px}
+textarea{width:100%;min-height:120px;font-size:14px}input{width:100%}
+.list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media(max-width:600px){.mx thead{display:none}.mx tr:not(.det){display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0}.mx td{border:0;padding:2px 6px}.mx td[data-l]::before{content:attr(data-l)' : ';color:var(--mute);font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>La page de la ride</h1>
+    <p class="sub">Météo, risque d'avalanche et sorties récentes pour choisir où aller. <span id="maj"></span></p>
+    <div class="kpis"><div id="kpis" class="k4"></div><a class="wpc" href="https://wepowder.com/fr/forecast#snow-24hr:51" target="_blank" rel="noopener">
+  
+  <span class="wpo"><span class="wpt">🗺️ Carte neige</span><span class="wpb">Voir la carte →</span></span>
+</a></div>
+  </div>
+  <section class="card home" aria-label="Météo à la maison">
+    <div class="hd"><span>🏠 <span id="homeName">La Motte-Servolex</span></span><span class="alt" id="homeAlt"></span></div>
+    <div class="thumb" id="homeThumb"></div>
+  </section>
+</header>
+
+<h2>📈 Météogrammes des stations</h2>
+<div class="grid" id="grid"></div>
+<p class="note">Cliquez sur un météogramme pour l'agrandir. Altitude du point meteoblue (village ou sommet selon la station).</p>
+
+<h2>🏔️ Massifs : avalanche, neige et sorties</h2>
+<div class="card scroll">
+  <table class="mx">
+    <thead><tr><th>Massif</th><th>🚨 Risque (BERA)</th><th>❄️ 1000 m</th><th>❄️ 2000 m</th><th>❄️ Au plus haut</th><th>🌨️ Fraîche 24 h</th><th>🎿 Sorties 14 j</th></tr></thead>
+    <tbody id="mx"></tbody>
+  </table>
+</div>
+<p class="note">BERA Météo-France (risque 1 à 5, hauteur de neige versant nord / sud, « n.d. » quand le bulletin ne donne pas cette altitude ; le BERA ne donne jamais 3000 m, la dernière colonne montre l'altitude la plus haute publiée, neige fraîche à l'altitude indiquée). Un clic sur le risque ouvre le PDF du jour. Sorties : <a href="https://skitour.fr/" target="_blank" rel="noopener">Skitour</a>, récits de leurs auteurs. Le BERA est indicatif et ne remplace pas une analyse sur le terrain.</p>
+
+
+
+
+</div>
+
+<dialog id="big"><div class="hd"><b id="bigT"></b><form method="dialog"><button>Fermer</button></form></div><div id="bigB"></div></dialog>
+<dialog id="dlgi"><form method="dialog">
+  <h3 style="margin:0 0 4px">Importer les codes meteoblue</h3>
+  <p class="note">Collez un ou plusieurs codes iframe meteoblue : chacun va dans la station correspondante.</p>
+  <textarea id="icode" style="min-height:200px"></textarea><p class="note" id="ires"></p>
+  <div class="list" style="justify-content:flex-end"><button value="cancel" formnovalidate>Fermer</button><button class="pri" id="igo" type="button">Importer</button></div>
+</form></dialog>
+<dialog id="dlg"><form method="dialog" id="frm">
+  <h3 style="margin:0 0 4px">Station</h3>
+  <label for="fname">Nom affiché</label><input id="fname" required>
+  <label for="fslug">Identifiant meteoblue (ex. la-clusaz_france_3010004)</label><input id="fslug" required>
+  <label for="fcode">Code iframe copié depuis meteoblue (connecté)</label><textarea id="fcode"></textarea>
+  <div class="list" style="justify-content:space-between;margin-top:12px"><button value="del" formnovalidate id="fdel">Retirer</button><span><button value="cancel" formnovalidate>Annuler</button> <button class="pri" value="ok">Enregistrer</button></span></div>
+</form></dialog>
+
+<script>
+{
+let SNAP0=null;
+const HOME={"name": "La Motte-Servolex", "slug": "la-motte-servolex_france_3007998", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/la-motte-servolex_france_3007998?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=1e69fcf485751d82&sig=7ef7df8237e18b3e81dd73cf5efa016b63ab9ac225f44f3e2f54611efa61e2eb", "asl": 283};
+const DEF=[{"name": "Méribel (Mont du Vallon)", "slug": "mont-du-vallon_france_2970892", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/mont-du-vallon_france_2970892?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=15f36565a0d00044&sig=6980b8944209a132437bd40b85906a5854f97b7906353df2266e616fe4c04b0e", "asl": 2873, "massif": "Vanoise", "cam": "https://www.bergfex.com/meribel/webcams/", "bera": "Vanoise"}, {"name": "Val Thorens (Cime de Caron)", "slug": "cime-de-caron_france_3028550", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/cime-de-caron_france_3028550?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=315dff22edb59c36&sig=a17419a1c74fd01754e153f2ae19cab5a40446751e2562fb90e158dbc1bd8d22", "asl": 3195, "massif": "Vanoise", "bera": "Vanoise"}, {"name": "Les Arcs (Aiguille Rouge)", "slug": "aiguille-rouge_france_2982613", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/aiguille-rouge_france_2982613?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=1fed272a8cf24ba1&sig=7e3dc2a4d0afe943e7ae0011586aaa89d4d89ddcf94a2acb34d7a23a98cca868", "asl": 3220, "massif": "Haute-Tarentaise", "bera": "Haute-Tarentaise"}, {"name": "Tignes (Grande Motte)", "slug": "grande-motte_france_3015195", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/grande-motte_france_3015195?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=1d2d1f6323bfc6f9&sig=0442722dcad13d488303e0d598cced76c30a70d9b4cba5bac50c1625a9c66aae", "asl": 3656, "massif": "Haute-Tarentaise", "cam": "https://www.bergfex.com/tignes/webcams/", "bera": "Haute-Tarentaise"}, {"name": "Bonneval-sur-Arc", "slug": "bonneval-sur-arc_france_3031697", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/bonneval-sur-arc_france_3031697?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=a13ec8e2c6796298&sig=7a5630c20c6542fc385fed6ae7b6fe5340d033b578ae26e2a28c96e2961bc37c", "asl": 1792, "massif": "Maurienne et Arves", "bera": "Haute-Maurienne"}, {"name": "Saint-Sorlin-d'Arves", "slug": "saint-sorlin-d%27arves_france_2976899", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/saint-sorlin-d%27arves_france_2976899?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=8af06645f22f1020&sig=623809f8d1617f3a7bf425b0dd6d4d84e19dec87bb1029aa0fe09b1e917d2ede", "asl": 1576, "massif": "Maurienne et Arves", "bera": "Grandes Rousses"}, {"name": "Flaine", "slug": "flaine_france_6621555", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/flaine_france_6621555?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=9770b16e765457ab&sig=536d1fcbcce88539a11dfa34dcfde9c933abd1702bfdddaae22d8d9adfdb2689", "asl": 1613, "massif": "Chablais", "cam": "https://www.bergfex.com/flaine/webcams/", "bera": "Chablais"}, {"name": "Avoriaz", "slug": "avoriaz_france_3035648", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/avoriaz_france_3035648?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=b1354c09952bd61f&sig=006e1bd1df5be3e89e794d38b4bece8be9bf67671d574a3188bcb495722004d0", "asl": 1826, "massif": "Chablais", "cam": "https://www.bergfex.com/avoriaz/webcams/", "bera": "Chablais"}, {"name": "La Clusaz (Pointe de la Balme)", "slug": "pointe-de-la-balme_france_11281782", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/pointe-de-la-balme_france_11281782?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=3eed3e91e6f52f3b&sig=08f65b09e5cb2f67ec80e8b17191a1b3e7b6128b6f37e1d2b72c7f672505f8b4", "asl": 2589, "massif": "Bornes - Aravis", "cam": "https://www.bergfex.com/la-clusaz/webcams/", "bera": "Bornes"}, {"name": "Mont-Saxonnex", "slug": "mont-saxonnex_france_2991974", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/mont-saxonnex_france_2991974?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=5bacfb4cd85dee64&sig=4df45a57db397403fe456b19f5193d2f0f33e4ddb1a3f44aede44470595c7589", "asl": 965, "massif": "Bornes - Aravis", "bera": "Bornes"}, {"name": "Les 7 Laux", "slug": "les-sept-laux-le-pleynet_france_8426489", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/les-sept-laux-le-pleynet_france_8426489?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=9a286e7923a20e2e&sig=66e481318a39029766aa49e186a93fc13669b068c4fe79a88641dec354ea7ec4", "asl": 1450, "massif": "Belledonne", "cam": "https://www.bergfex.com/les-7-laux/webcams/", "bera": "Belledonne"}, {"name": "Le Collet d'Allevard", "slug": "le-collet-d%27allevard_france_11548966", "src": "https://www.meteoblue.com/fr/meteo/widget/meteogram/le-collet-d%27allevard_france_11548966?geoloc=fixed&temperature_units=CELSIUS&windspeed_units=KILOMETER_PER_HOUR&precipitation_units=MILLIMETER&forecast_days=5&layout=bright&autowidth=auto&user_key=06d01ce156ee9ade&embed_key=8a856233701d166d&sig=d4b54058db3eb3ee14c7bf70847957c3c03b48b1705908afbc1bda6172a734d6", "asl": 1444, "massif": "Belledonne", "bera": "Belledonne"}];
+const KEY='rideStations.v6';
+const MB='https://www.meteoblue.com/fr/meteo';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(st))st=DEF.map(s=>({...s}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const frame=src=>`<iframe loading="lazy" title="Météogramme" src="${esc(src)}" scrolling="no" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>`;
+const grid=document.getElementById('grid');
+function thumb(s,i){
+  return s.src?`${frame(s.src)}<button aria-label="Agrandir ${esc(s.name)}" data-big="${i}"></button>`
+  :`<div class="empty">Météogramme bientôt disponible.</div>`;
+}
+function fit(){document.querySelectorAll('.thumb').forEach(t=>{const w=t.clientWidth||300;t.style.setProperty('--sc',(w/800).toFixed(3));t.style.setProperty('--th',Math.round(700*w/800)+'px')})}
+const ro=new ResizeObserver(fit);
+function render(){
+  document.getElementById('homeAlt').textContent=HOME.asl+' m';
+  const ht=document.getElementById('homeThumb');ht.innerHTML=thumb(HOME,-1);
+  const groups=[];st.forEach((s,i)=>{const g=s.massif||'Autres';let G=groups.find(x=>x.g===g);if(!G){G={g,items:[]};groups.push(G)}G.items.push([s,i])});
+  const RDm=((window.RIDE_DATA||SNAP0)&&(window.RIDE_DATA||SNAP0).massifs)||[];
+  const bm=n=>RDm.find(x=>x.nom.toLowerCase().startsWith(String(n||'').toLowerCase()));
+  const chip=s=>{const m=bm(s.bera);const r=m&&m.bera&&m.bera.risque?+m.bera.risque:0;if(!r)return '';const href=m.pdf||`https://www.meteo-montagne.com/bera/${encodeURIComponent(m.slug)}/`;return ` <a class="risk dl r${r}${r>=3?' hot':''}" href="${esc(href)}" target="_blank" rel="noopener" title="Télécharger le BERA ${esc(m.nom)}"><span class="siren" aria-hidden="true">🚨</span>${RE[r]} ${r}/5 · <u>BERA</u></a>`};
+  grid.innerHTML=groups.map(G=>`<div class="pair" style="--mc:${colOf(G.g)}"><h3><span class="dot"></span>🏔️ ${esc(G.g)}</h3><div class="two">${G.items.map(([s,i])=>`<section class="card mg"><div class="tag">${chip(s)}</div><div class="hd"><b>${esc(s.name)}</b><span class="alt">${s.asl?esc(s.asl)+' m':''}</span></div><div class="thumb">${thumb(s,i)}</div><div class="ft">${s.src?`<a href="#" class="zoom" data-big="${i}">🔍 Agrandir</a> · `:''}<a href="${MB}/prevision/meteogramweb/${esc(s.slug)}" target="_blank" rel="noopener">meteoblue</a>${s.cam?` · <a href="${esc(s.cam)}" target="_blank" rel="noopener">📷 webcams</a>`:''}</div></section>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('.thumb').forEach(t=>ro.observe(t));fit();
+}
+const big=document.getElementById('big');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-big]');
+  if(b){e.preventDefault();const i=+b.dataset.big;const s=i<0?HOME:st[i];document.getElementById('bigT').textContent=s.name;document.getElementById('bigB').innerHTML=frame(s.src);big.showModal();return}
+  const ed=e.target.closest('[data-edit]');if(ed){e.preventDefault();openEdit(+ed.dataset.edit)}
+});
+big.addEventListener('close',()=>{document.getElementById('bigB').innerHTML=''});
+/* massifs */
+SNAP0={"maj": 1796801400, "massifs": [{"nom": "Bornes - Aravis", "slug": "aravis", "sid": 22, "pdf": null, "sorties": [{"id": "189456", "t": "Croisse Baulet", "d": 1796598000, "dn": "1050", "o": "SE", "k": "2.1", "sk": "3", "a": "benovin"}, {"id": "189455", "t": "Cu Deri, Combe à Joel", "d": 1796684400, "dn": "1100", "o": "SE", "k": "3.2", "sk": "3", "a": "Hugues"}, {"id": "189436", "t": "Pointe de Chombas", "d": 1796338800, "dn": "1363", "o": "N", "k": "3.2", "sk": "3", "a": "juliencolombe"}, {"id": "189416", "t": "Charvin NE + SO", "d": 1796425200, "dn": "1600", "o": "NE", "k": "4.3", "sk": "3", "a": "Johan1800"}, {"id": "189356", "t": "Marion Blonnière", "d": 1796511600, "dn": "1381", "o": "N", "k": "3.2", "sk": "3", "a": "cdtrelod74"}, {"id": "189348", "t": "Toutes les neiges en une sortie-Porthet+Goenne", "d": 1796511600, "dn": "1080", "o": "W", "k": "2.3", "sk": "3", "a": "L'autre"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1000": {"n": "0", "s": "0"}, "1500": {"n": "40", "s": "20"}, "2000": {"n": "80", "s": "60"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Chablais (+ Haut Giffre)", "slug": "chablais", "sid": 23, "pdf": "https://www.meteo-montagne.com/bera_web/massif-1_20261208_f34368c6.pdf", "sorties": [], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1000": {"n": "0", "s": "0"}, "1500": {"n": "35", "s": "15"}, "2000": {"n": "70", "s": "50"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Bauges", "slug": "bauges", "sid": 20, "pdf": null, "sorties": [{"id": "189441", "t": "La fin des arlicots", "d": 1796684400, "dn": "1200", "o": "T", "k": "3.2", "sk": "3", "a": "e-driss"}, {"id": "189362", "t": "Margeriaz 3X", "d": 1796511600, "dn": "1350", "o": "NE", "k": "1.2", "sk": "3", "a": "rafale38"}, {"id": "189247", "t": "Rochers de la Bade, couloir Nord : bourbier en forêt et chamois au col de la Cochette", "d": 1796338800, "dn": "768", "o": "N", "k": "3.2", "sk": "2", "a": "Norman"}, {"id": "189218", "t": "Mont Margériaz (1845 m)", "d": 1796166000, "dn": "445", "o": "NE", "k": "1.2", "sk": "4", "a": "SC65"}, {"id": "189184", "t": "Mont Margeriaz, Bis", "d": 1796166000, "dn": "590", "o": "NE", "k": "1.2", "sk": "4", "a": "moumoune"}, {"id": "189087", "t": "Margériaz sans Multitool", "d": 1795820400, "dn": "400", "o": "NE", "k": "1.2", "sk": "3", "a": "Marxo"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1000": {"n": "0", "s": "0"}, "1500": {"n": "25", "s": "5"}, "2000": {"n": "50", "s": "40"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Chartreuse", "slug": "chartreuse", "sid": 11, "pdf": null, "sorties": [{"id": "189268", "t": "Des nouvelles du Charmant Som", "d": 1796338800, "dn": "400", "o": "SW", "k": "1.1", "sk": "2", "a": "taramont"}, {"id": "188927", "t": "Oratoire du Charmant Som. À la recherche des premières neiges", "d": 1795647600, "dn": "381", "o": "SW", "k": "1.2", "sk": "2", "a": "davidg"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "1", "risqueJ2": "1", "niv": {"1000": {"n": "0", "s": "0"}, "1500": {"n": "7", "s": "0"}, "2000": {"n": "50", "s": "25"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Belledonne", "slug": "belledonne", "sid": 12, "pdf": null, "sorties": [{"id": "189464", "t": "Pic de la Grande Valloire, double Sambuis et Rocher Blanc en boucle adaptée au terrain", "d": 1796684400, "dn": "4250", "o": "T", "k": "4.2", "sk": "4", "a": "elie.poncet"}, {"id": "189448", "t": "Dent du Pra, version purgatoire", "d": 1796684400, "dn": "1400", "o": "N", "k": "3.3", "sk": "2", "a": "bertrand38"}, {"id": "189446", "t": "Plan B aujourd’hui vers le petit Charnier", "d": 1796684400, "dn": "800", "o": "NE", "k": "2.2", "sk": "1", "a": "Marxo"}, {"id": "189443", "t": "Croix de Chamrousse", "d": 1796684400, "dn": "500", "o": "", "k": "1.1", "sk": "4", "a": "HDlameije"}, {"id": "189442", "t": "Cabottes + Dent du Pra", "d": 1796684400, "dn": "3000", "o": "N", "k": "4.1", "sk": "3", "a": "Maxime"}, {"id": "189438", "t": "Début de saison à Chamrousse", "d": 1795906800, "dn": "1010", "o": "", "k": "", "sk": "3", "a": "Rahanx32"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1500": {"n": "7", "s": "0"}, "2000": {"n": "90", "s": "45"}, "2500": {"n": "195", "s": "160"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Grandes Rousses - Arves", "slug": "grandes-rousses", "sid": 13, "pdf": null, "sorties": [{"id": "189409", "t": "Pic blanc du Galibier (ou presque :))", "d": 1796425200, "dn": "865", "o": "SE", "k": "2.2", "sk": "3", "a": "castagna.olivier"}, {"id": "189399", "t": "Chamois sur Côte Belle", "d": 1796511600, "dn": "1000", "o": "NW", "k": "3.3", "sk": "3", "a": "titoutim"}, {"id": "189383", "t": "Gros Crey, en boucle via basse du Gerbier et Crey Agu", "d": 1796511600, "dn": "1500", "o": "NE", "k": "2.2", "sk": "4", "a": "fredo73"}, {"id": "189381", "t": "Epaule 2854 sous la grande Chible", "d": 1795820400, "dn": "1200", "o": "E", "k": "2.3", "sk": "4", "a": "fredo73"}, {"id": "189373", "t": "Pointe de Corbier", "d": 1796511600, "dn": "700", "o": "E", "k": "1.3", "sk": "4", "a": "lehohneck"}, {"id": "189267", "t": "Préchauffage de la cheminée", "d": 1796338800, "dn": "1350", "o": "W", "k": "5.1", "sk": "4", "a": "Hdurien"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1500": {"n": "7", "s": "0"}, "2000": {"n": "85", "s": "55"}, "2500": {"n": "185", "s": "150"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Maurienne Sud (Cerces - Thabor)", "slug": "maurienne", "sid": 14, "pdf": "https://www.meteo-montagne.com/bera_web/massif-9_20261208_8b9aee19.pdf", "sorties": [{"id": "189344", "t": "Faces Nord Roche Noire - Petit Fourchon - Grand Fourchon", "d": 1796511600, "dn": "1700", "o": "N", "k": "3.3", "sk": "4", "a": "Diablo73"}, {"id": "189280", "t": "Col de Roche Robert, versant SE", "d": 1796425200, "dn": "800", "o": "SE", "k": "2.1", "sk": "4", "a": "ludodo"}, {"id": "189216", "t": "Moria, pente S", "d": 1796079600, "dn": "1380", "o": "S", "k": "4.2", "sk": "3", "a": "Mr X"}, {"id": "189211", "t": "Touchettes à Bramanette", "d": 1796166000, "dn": "1500", "o": "NW", "k": "2.1", "sk": "3", "a": "Meteo France Bourg-St-Maurice"}, {"id": "189204", "t": "Roche Noire par la Roche des Marches > Roche du Lac et Petit Fourchon", "d": 1796166000, "dn": "1500", "o": "T", "k": "3.3", "sk": "4", "a": "Géraud"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1500": {"n": "20", "s": "0"}, "2000": {"n": "60", "s": "50"}, "2500": {"n": "110", "s": "70"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Haute-Maurienne (Alpes Grées S)", "slug": "haute-maurienne", "sid": 15, "pdf": null, "sorties": [], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1500": {"n": "20", "s": "0"}, "2000": {"n": "50", "s": "30"}, "2500": {"n": "90", "s": "70"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Vanoise", "slug": "vanoise", "sid": 18, "pdf": null, "sorties": [{"id": "189333", "t": "Pointe de la Séchette, en A/R depuis  Pralognan.", "d": 1796511600, "dn": "1226", "o": "NW", "k": "2.2", "sk": "3", "a": "cassien vanoise"}, {"id": "189331", "t": "Tentative de cote 2770 sous la Becca Motta", "d": 1796511600, "dn": "1570", "o": "N", "k": "2.3", "sk": "1", "a": "thomas21"}, {"id": "189277", "t": "Brêche Portetta, en A/R depuis  Pralognan (sous la brèche)", "d": 1796425200, "dn": "1200", "o": "T", "k": "3.2", "sk": "3", "a": "cassien vanoise"}, {"id": "189106", "t": "Becca Motta, pour démarrer la saison", "d": 1795820400, "dn": "1556", "o": "N", "k": "3.2", "sk": "5", "a": "Mathis C"}, {"id": "189074", "t": "Col de Becca Motta, Versant W par Chambéranger", "d": 1795906800, "dn": "1330", "o": "W", "k": "3.1", "sk": "2", "a": "cassien vanoise"}, {"id": "189044", "t": "Mont de la Chambre depuis Les Menuires", "d": 1795820400, "dn": "1082", "o": "W", "k": "2.1", "sk": "5", "a": "Thomas69"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1500": {"n": "30", "s": "10"}, "2000": {"n": "100", "s": "80"}, "2500": {"n": "130", "s": "100"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}, {"nom": "Haute-Tarentaise (Alpes Grées N)", "slug": "haute-tarentaise", "sid": 17, "pdf": null, "sorties": [{"id": "189417", "t": "Tsanteleina Face S", "d": 1796511600, "dn": "1672", "o": "S", "k": "4.1", "sk": "3", "a": "Matthieu FB"}, {"id": "189304", "t": "Pointe des couloureuses couloir nord-ouest de la roche envers", "d": 1796425200, "dn": "1500", "o": "NW", "k": "5.1", "sk": "3", "a": "Vonvon"}], "bera": {"date": "2026-12-08T16:00:00", "risque": "2", "risqueJ2": "2", "niv": {"1500": {"n": "20", "s": "10"}, "2000": {"n": "100", "s": "90"}, "2500": {"n": "120", "s": "90"}}, "alt24": "1800", "obs24": {"min": "0", "max": "0"}, "prev24": {"min": "0", "max": "0"}}}], "wepowder": false, "apercu": true};
+const RD=window.RIDE_DATA||SNAP0;
+const COL=[['Vanoise','#1f9e89'],['Haute-Tarentaise','#7b5cc4'],['Maurienne','#e07a3f'],['Haute-Maurienne','#e07a3f'],['Grandes Rousses','#e07a3f'],['Maurienne Sud','#e07a3f'],['Chablais','#2f7fd8'],['Bornes','#d4a017'],['Belledonne','#3fa34d']];
+const colOf=n=>{const c=COL.find(x=>String(n).startsWith(x[0]));return c?c[1]:'#9aa6b5'};
+const RE={0:'⚪',1:'🟢',2:'🟡',3:'🟠',4:'🔴',5:'⚫'};const mx=document.getElementById('mx');
+const nv=x=>x&&x.n!=null?`❄️ ${esc(x.n)} / ${esc(x.s)} cm`:'<span class="note">n.d.</span>';
+const lv=(b,a)=>(b.niv&&b.niv[a])||b['n'+a];
+const cm=x=>x?(x.min===x.max?`${+x.max>0?'🌨️':'☀️'} ${esc(x.max)} cm`:`🌨️ ${esc(x.min)} à ${esc(x.max)} cm`):'–';
+function rowsMx(){
+  if(!RD||!RD.massifs){mx.innerHTML='<tr><td colspan="7" class="note">Données absentes : le fichier ride-data.js doit être à côté de la page (mis à jour chaque jour sur le Mac).</td></tr>';return}
+  document.getElementById('maj').textContent='🕔 Données mises à jour le '+new Date(RD.maj*1000).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
+  const ORD=['Vanoise','Haute-Tarentaise','Haute-Maurienne','Grandes Rousses','Maurienne Sud','Chablais','Bornes','Bauges','Chartreuse','Belledonne'];const ix=m=>{const k=ORD.findIndex(o=>m.nom.startsWith(o));return k<0?99:k};
+  const MS=RD.massifs.map((m,i)=>[m,i]).sort((a,b)=>ix(a[0])-ix(b[0]));
+  mx.innerHTML=MS.map(([m,i])=>{
+    const b=m.bera||{};const r=+b.risque||0;
+    const href=m.pdf||`https://www.meteo-montagne.com/bera/${encodeURIComponent(m.slug)}/`;
+    const so=m.sorties||[];
+    return `<tr style="--mc:${colOf(m.nom)}"><td class="mcell"><b><span class="dot"></span>${esc(m.nom)}</b></td>
+    <td data-l="Risque"><a class="risk dl r${r}${r>=3?' hot':''}" href="${esc(href)}" target="_blank" rel="noopener" title="Télécharger le BERA (PDF)"><span class="siren" aria-hidden="true">🚨</span>${RE[r]||''} ${r?r+'/5':'?'}${b.risqueJ2&&b.risqueJ2!=b.risque?' → '+esc(b.risqueJ2):''} · 📄 <u>BERA</u></a></td>
+    <td class="n" data-l="1000 m">${nv(lv(b,'1000'))}</td><td class="n" data-l="2000 m">${nv(lv(b,'2000'))}</td><td class="n" data-l="Plus haut">${(()=>{const k=b.niv?Object.keys(b.niv).sort((x,y)=>y-x)[0]:null;return k&&k>'2000'?nv(b.niv[k])+`<br><span class="note">à ${esc(k)} m</span>`:'<span class="note">n.d.</span>'})()}</td>
+    <td class="n" data-l="24 h">${cm(b.obs24)}${b.prev24?`<br><span class="note">demain ${cm(b.prev24)}</span>`:''}${b.alt24?`<br><span class="note">à ${esc(b.alt24)} m</span>`:''}</td>
+    <td data-l="Sorties"><button class="sbtn" aria-expanded="false" data-so="${i}">🎿 ${so.length}</button></td></tr>
+    <tr class="det" id="so${i}" hidden><td colspan="7">${so.length?`<ul>${so.map(x=>`<li>${esc(new Date(x.d*1000).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}))} · <a href="https://skitour.fr/sorties/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> · ${esc(x.dn)} m D+ ${x.o?'· '+esc(x.o):''} · skiabilité ${esc(x.sk)}/5 <span class="note">par ${esc(x.a)}</span></li>`).join('')}</ul>`:'<span class="note">Aucune sortie sur 14 jours.</span>'} <a href="https://skitour.fr/sorties/" target="_blank" rel="noopener">Toutes les sorties Skitour</a></td></tr>`}).join('');
+}
+
+function kpis(){
+  const el=document.getElementById('kpis');if(!RD||!RD.massifs){el.innerHTML='';return}
+  const M=RD.massifs.filter(m=>m.bera&&m.bera.risque);
+  const maxR=M.reduce((a,m)=>Math.max(a,+m.bera.risque),0);const minR=M.reduce((a,m)=>Math.min(a,+m.bera.risque),5);
+  const top=a=>{const k=a&&a.niv?Object.keys(a.niv).sort((x,y)=>y-x)[0]:null;return k?{k,n:+a.niv[k].n}:null};
+  const best=M.map(m=>({m,t:top(m.bera)})).filter(x=>x.t).sort((a,b)=>b.t.n-a.t.n)[0];
+  const fresh=M.map(m=>({m,v:+((m.bera.obs24||{}).max||0)})).sort((a,b)=>b.v-a.v)[0];
+  const tom=M.map(m=>({m,v:+((m.bera.prev24||{}).max||0)})).sort((a,b)=>b.v-a.v)[0];
+  const nso=RD.massifs.reduce((a,m)=>a+(m.sorties||[]).length,0);
+  const card=(e,v,l)=>`<div class="kpi"><div class="e">${e}</div><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  el.innerHTML=card('🚨'+RE[maxR],minR===maxR?`Risque ${maxR}/5 partout`:`Risque ${minR} à ${maxR}/5`,'Avalanche, BERA du jour')
+   +card('❄️',best?`${best.t.n} cm`:'–',best?`Le plus enneigé : ${esc(best.m.nom.split(' (')[0])} à ${esc(best.t.k)} m (nord)`:'')
+   +card(fresh&&fresh.v>0?'🌨️':'☀️',fresh?`${fresh.v} cm`:'–',fresh&&fresh.v>0?`Neige fraîche 24 h max (${esc(fresh.m.nom.split(' (')[0])})`:'Pas de neige fraîche sur 24 h')
+   +card('🎿',`${nso} sorties`,tom&&tom.v>0?`Demain : jusqu'à ${tom.v} cm frais (${esc(tom.m.nom.split(' (')[0])})`:'Sur 14 jours, tous massifs');
+}
+mx.addEventListener('click',e=>{const b=e.target.closest('[data-so]');if(!b)return;const d=document.getElementById('so'+b.dataset.so);const o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))});
+/* admin */
+const dlg=document.getElementById('dlg'),dlgi=document.getElementById('dlgi');let editIdx=-1;
+function openEdit(i){editIdx=i;const s=st[i]||{name:'',slug:'',src:''};fname.value=s.name;fslug.value=decodeURIComponent(s.slug||'');fcode.value=s.src?`<iframe src="${s.src}"></iframe>`:'';document.getElementById('fdel').hidden=i<0;dlg.showModal()}
+dlg.addEventListener('close',()=>{
+  if(dlg.returnValue==='del'&&editIdx>=0){st.splice(editIdx,1);save();render();return}
+  if(dlg.returnValue!=='ok')return;
+  const m=fcode.value.match(/src\s*=\s*["']([^"']+)["']/i);let src=m?m[1].replace(/&amp;/g,'&'):'';
+  if(src&&!/^https:\/\/www\.meteoblue\.com\//.test(src))src='';
+  const o=st[editIdx]||{};const s={...o,name:fname.value.trim(),slug:encodeURI(fslug.value.trim()),src,asl:o.asl||''};
+  if(editIdx<0)st.push(s);else st[editIdx]=s;save();render();
+});
+const norm=x=>{try{return decodeURIComponent(x).toLowerCase()}catch(e){return String(x).toLowerCase()}};
+if(document.getElementById('igo'))document.getElementById('igo').onclick=()=>{
+  const srcs=[...icode.value.matchAll(/src\s*=\s*["']([^"']+)["']/gi)].map(m=>m[1].replace(/&amp;/g,'&')).filter(u=>/^https:\/\/www\.meteoblue\.com\//.test(u));
+  let n=0;for(const u of srcs){const slug=u.split('?')[0].split('/').pop()||'';const i=st.findIndex(x=>norm(x.slug)===norm(slug));if(i>=0){st[i].src=u;n++}else{st.push({name:norm(slug).split('_')[0],slug,src:u,asl:''});n++}}
+  save();render();ires.textContent=srcs.length?`${n} code(s) importé(s).`:'Aucun code meteoblue trouvé.';
+};
+setInterval(()=>location.reload(),6*3600*1000);
+rowsMx();kpis();render();
+}
+</script>
+</body>
+</html>
