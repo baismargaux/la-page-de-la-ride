@@ -69,7 +69,7 @@ button{cursor:pointer;font-weight:600}button.pri{background:var(--acc);color:#ff
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(1000px,96vw)}
 dialog::backdrop{background:#000a}
-#big iframe{width:100%;height:min(720px,80vh);border:0;background:#fff}
+#big iframe{width:100%;min-width:800px;height:720px;border:0;background:#fff;display:block}#bigB{overflow:auto;-webkit-overflow-scrolling:touch;max-height:80vh}@media(max-width:700px){dialog{padding:10px;width:98vw;max-width:98vw}}
 #big .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 label{display:block;font-weight:600;margin:10px 0 4px;font-size:15px}
 textarea{width:100%;min-height:120px;font-size:14px}input{width:100%}
