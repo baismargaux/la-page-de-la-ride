@@ -76,7 +76,7 @@ textarea{width:100%;min-height:120px;font-size:14px}input{width:100%}
 .list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 @media(max-width:900px){.mx thead{display:none}.mx tr:not(.det){display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 10px;padding:12px 10px;border-bottom:1px solid var(--line);box-shadow:inset 4px 0 0 var(--mc)}.mx td{display:block;border:0;padding:4px 6px;white-space:normal;border-radius:8px}.mx td.mcell{grid-column:1/-1;box-shadow:none;padding:0 6px;font-size:16px}.mx td[data-l=Risque]{grid-column:1/-1}.mx td:empty{display:none}.mx td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px;font-weight:600}.mx td[data-l=Risque]::before,.mx td[data-l=Sorties]::before{display:none}.mx .risk{white-space:normal}}
 @media(max-width:700px){.wrap{padding:0 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair{padding:8px;border-radius:14px}.pair h3{font-size:15px;margin:0 2px 8px;gap:6px}.pair h3 .risk{font-size:11px;padding:2px 8px}.mg .hd{padding:4px 8px 6px}.mg .hd{flex-wrap:wrap}.mg .hd b{font-size:13px}.alt{font-size:11px}.mg .ft{padding:4px 8px;font-size:12px}.altb{min-height:32px;font-size:12px;padding:4px 10px}.alts{gap:4px;margin-top:6px}h2{font-size:18px}.kpi .v{font-size:19px}.kpi .e{font-size:24px}}
-</style>
+.iso small{display:block;font-size:10.5px;opacity:.65;font-weight:400}</style>
 </head>
 <body>
 <div class="wrap">
@@ -99,7 +99,7 @@ textarea{width:100%;min-height:120px;font-size:14px}input{width:100%}
 <h2>🏔️ Massifs : avalanche, neige et sorties</h2>
 <div class="card scroll">
   <table class="mx">
-    <thead><tr><th>Massif</th><th>🚨 Risque (BERA)</th><th>❄️ 1000 m</th><th>❄️ 2000 m</th><th>❄️ 2500 m</th><th>🤿 Neige prévue 24 h</th><th>🎿 Sorties 14 j</th></tr></thead>
+    <thead><tr><th>Massif</th><th>🚨 Risque (BERA)</th><th>❄️ 1000 m</th><th>❄️ 2000 m</th><th>❄️ 2500 m</th><th>🤿 Neige prévue 24 h</th><th title="Isotherme 0 °C du BERA Météo-France, de 6 h à 18 h">🌡️ Iso 0 °C</th><th>🎿 Sorties 14 j</th></tr></thead>
     <tbody id="mx"></tbody>
   </table>
 </div>
@@ -154,10 +154,13 @@ const RE={0:'⚪',1:'🟢',2:'🟡',3:'🟠',4:'🔴',5:'⚫'};const mx=document
 const nv=x=>x&&x.n!=null&&x.n!==''?`❄️ ${esc(x.n)} / ${esc(x.s)} cm`:'';
 const tint=x=>{const n=x&&x.n!=null&&x.n!==''?+x.n:0;return n>0?` style="background:rgba(47,127,216,${Math.min(n/120,1)*.22+.03})"`:''};
 const lv=(b,a)=>(b.niv&&b.niv[a])||b['n'+a];
+const isoH=d=>{const m=/T(\d\d)/.exec(d||'');return m?(+m[1])+' h':''},isoF=v=>String(v).replace(/\B(?=(\d{3})+$)/g,'\u202f');
+const isoC=a=>{if(!Array.isArray(a)||!a.length)return'';const j=a.filter(x=>/T(06|12|18)/.test(x.d||''));const u=j.length?j:a;const x=u[0],y=u[u.length-1];return x===y?isoF(x.v)+' m':`${isoF(x.v)} → ${isoF(y.v)} m<small>${isoH(x.d)} → ${isoH(y.d)}</small>`};
+const isoT=a=>Array.isArray(a)&&a.length?` title="Isotherme 0 °C (BERA) : ${a.map(x=>isoH(x.d)+' '+isoF(x.v)+' m').join(' · ')}"`:'';
 const ptint=x=>{const n=x?+x.max||0:0;return n>0?` style="background:rgba(123,92,196,${Math.min(n/20,1)*.25+.04})"`:''};
 const cm=x=>x?(x.min===x.max?`🤿 ${esc(x.max)} cm`:`🤿 ${esc(x.min)} à ${esc(x.max)} cm`):'';
 function rowsMx(){
-  if(!RD||!RD.massifs){mx.innerHTML='<tr><td colspan="7" class="note">Données absentes.</td></tr>';return}
+  if(!RD||!RD.massifs){mx.innerHTML='<tr><td colspan="8" class="note">Données absentes.</td></tr>';return}
   if(!window.RIDE_DATA)document.getElementById('maj').innerHTML='<b style="color:#d0241b">⚠️ Données du jour introuvables : ouvre la page depuis le dossier ~/Claude/ski-meteo.</b>';else document.getElementById('maj').textContent='🕔 Données mises à jour le '+new Date(RD.maj*1000).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
   const ORD=['Vanoise','Haute-Tarentaise','Beaufortain','Belledonne','Grandes Rousses','Bornes','Bauges','Chablais','Maurienne Sud','Haute-Maurienne','Oisans','Chartreuse'];const ix=m=>{const k=ORD.findIndex(o=>m.nom.startsWith(o));return k<0?99:k};
   const MS=RD.massifs.map((m,i)=>[m,i]).sort((a,b)=>ix(a[0])-ix(b[0]));
@@ -169,8 +172,9 @@ function rowsMx(){
     <td data-l="Risque"><a class="risk dl r${r}${r>=3?' hot':''}" href="${esc(href)}" target="_blank" rel="noopener" title="Télécharger le BERA (PDF)">${r?'<span class="siren" aria-hidden="true">🚨</span>':''}${r?RE[r]+' '+r+'/5':''}${r&&b.risqueJ2&&b.risqueJ2!=b.risque?' → '+esc(b.risqueJ2):''}${r?' · ':''}📄 <u>BERA</u></a></td>
     <td class="n" data-l="1000 m"${tint(lv(b,'1000'))}>${nv(lv(b,'1000'))}</td><td class="n" data-l="2000 m"${tint(lv(b,'2000'))}>${nv(lv(b,'2000'))}</td><td class="n" data-l="2500 m"${tint(lv(b,'2500'))}>${nv(lv(b,'2500'))}</td>
     <td class="n" data-l="Prévue 24 h"${ptint(b.prev24)}>${cm(b.prev24)}</td>
+    <td class="n iso" data-l="Iso 0 °C"${isoT(b.iso0)}>${isoC(b.iso0)}</td>
     <td data-l="Sorties"><button class="sbtn" aria-expanded="false" data-so="${i}">🎿 ${so.length}</button></td></tr>
-    <tr class="det" id="so${i}" hidden><td colspan="7">${so.length?`<ul>${so.map(x=>`<li>${esc(new Date(x.d*1000).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}))} · <a href="https://skitour.fr/sorties/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> · ${esc(x.dn)} m D+ ${x.o?'· '+esc(x.o):''} · skiabilité ${esc(x.sk)}/5 <span class="note">par ${esc(x.a)}</span></li>`).join('')}</ul>`:'<span class="note">Aucune sortie sur 14 jours.</span>'} <a href="https://skitour.fr/sorties/" target="_blank" rel="noopener">Toutes les sorties Skitour</a></td></tr>`}).join('');
+    <tr class="det" id="so${i}" hidden><td colspan="8">${so.length?`<ul>${so.map(x=>`<li>${esc(new Date(x.d*1000).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}))} · <a href="https://skitour.fr/sorties/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> · ${esc(x.dn)} m D+ ${x.o?'· '+esc(x.o):''} · skiabilité ${esc(x.sk)}/5 <span class="note">par ${esc(x.a)}</span></li>`).join('')}</ul>`:'<span class="note">Aucune sortie sur 14 jours.</span>'} <a href="https://skitour.fr/sorties/" target="_blank" rel="noopener">Toutes les sorties Skitour</a></td></tr>`}).join('');
 }
 
 function kpis(){
